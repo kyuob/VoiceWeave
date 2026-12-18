@@ -1,0 +1,4 @@
+"CFBundleName" = "말결";
+"CFBundleDisplayName" = "말결";
+"NSSpeechRecognitionUsageDescription" = "선택한 오디오 구간의 한국어 가사를 이 기기에서 대조합니다.";
+"VoiceWeave Project" = "말결 프로젝트";

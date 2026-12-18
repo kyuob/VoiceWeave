@@ -1,0 +1,26 @@
+# VoiceWeave · 말결
+
+A Korean-language audio editor for macOS. Inspect a lyric against a short vocal or mixed passage, compare alternative edits, and save a separate WAV. Keep a voice track and a synchronized accompaniment for a more informative masking check.
+
+**0.5.0 · [MIT License](LICENSE) · © 2026 kyuob.** VoiceWeave and the included LyricSplice library are MIT-licensed. See [component notes](NOTICE.md) for external dependencies.
+
+## 로컬 빌드
+
+Apple Silicon Mac에 Xcode 26 이상의 Swift 도구를 설치하고 압축을 푼 폴더에서 실행하세요. 외부 소스 저장소나 모델 가중치는 필요하지 않습니다. 앱 최소 버전은 macOS 15입니다. 기기 내 음성 인식에는 macOS 26 이상과 설치된 한국어 음성 자산이 필요합니다.
+
+```sh
+bash scripts/test.sh
+bash scripts/build.sh
+open "output/VoiceWeave.app"
+```
+
+1. 보컬과 반주를 같은 길이와 샘플레이트의 WAV로 준비하거나 완성곡 하나를 엽니다. **여러 곡 준비**에서는 MP3와 WAV를 개별 프로젝트로 정리할 수 있습니다.
+2. 파형에서 0.4~15초 길이의 한 구절을 고르고 비교할 가사를 입력합니다.
+3. **기기에서만 대조**로 시작합니다. 선택 사항인 **Astra 6.3으로 분석**은 승인된 음원과 개인 API 키가 필요하고 비용이 발생할 수 있습니다. 합산본 하나만으로 발음 오류와 반주 가림을 단정하지 않습니다.
+4. 보정 전후를 A/B로 비교합니다. 실제 적용한 변경만 WAV로 내보냅니다. 프로젝트를 옮길 때는 `.lyricstudio` 폴더 전체를 복사하세요. 프로젝트에 원본 오디오가 포함됩니다.
+
+## Optional network analysis
+
+Local playback, editing and project storage work offline. Direct Astra analysis is an optional integration, tested with synthetic clips and injected responses. Availability of the configured model and pricing depend on the user's own API access. An account is never bundled. Project files can contain voices, lyrics and recognition results. Never attach them to an issue.
+
+[Privacy and request contents](PRIVACY.md) · [Dependencies](NOTICE.md) · [Build and tests](CONTRIBUTING.md)
