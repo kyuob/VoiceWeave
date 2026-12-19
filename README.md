@@ -2,15 +2,15 @@
 
 A Korean-language audio editor for macOS. Inspect a lyric against a short vocal or mixed passage, compare alternative edits, and save a separate WAV. Keep a voice track and a synchronized accompaniment for a more informative masking check.
 
-**0.6.0 · [MIT License](LICENSE) · © 2026 kyuob.** VoiceWeave and the included LyricSplice library are MIT-licensed. See [component notes](NOTICE.md) for external dependencies.
+**0.6.1 · [MIT License](LICENSE) · © 2026 kyuob.** VoiceWeave and the included LyricSplice library are MIT-licensed. See [component notes](NOTICE.md) for external dependencies.
 
 ## 처음 사용하는 분께
 
-[Mac용 DMG 또는 ZIP](https://github.com/kyuob/VoiceWeave/releases/tag/v0.6.0)에서 앱을 응용 프로그램 폴더로 옮긴 뒤 **처음 사용하시나요?**를 누르세요. **⌘,**로 언제든 설정을 다시 열 수 있습니다.
+[Mac용 DMG 또는 ZIP](https://github.com/kyuob/VoiceWeave/releases/tag/v0.6.1)에서 앱을 응용 프로그램 폴더로 옮긴 뒤 **처음 사용하시나요?**를 누르세요. **⌘,**로 언제든 설정을 다시 열 수 있습니다.
 
 - 완성곡은 분석용입니다. 보정하려면 보컬 WAV를 열고 파형에서 0.4~15초를 선택해 가사 한 줄을 연결하세요.
 - **기기 내 대조**에서 기본 한국어 인식과 추가 받아쓰기 지원 상태를 확인합니다. 지원되는 Mac에서는 빠진 기본 음성 데이터를 Apple에서 받을 수 있습니다.
-- **Astra 6.3**에서 개인 API 키 준비 방법과 권한·요금 확인 경로를 안내합니다. 설정 화면에서는 API를 호출하지 않습니다. 음원을 전송할 때만 키를 입력하며 앱이 저장하지 않습니다.
+- **Astra 6.3**에서 개인 API 키 준비 방법과 권한·요금 확인 경로를 안내합니다. 설정 화면에서는 음성 분석 API를 호출하지 않습니다. 음원을 전송할 때만 키를 입력하며 앱이 저장하지 않습니다.
 - **저장 및 앱 정보**에서 복구 폴더 위치와 디스크 여유 공간을 확인합니다.
 
 ## 로컬 빌드
@@ -33,3 +33,13 @@ open "output/VoiceWeave.app"
 Local playback, editing and project storage work offline. Direct Astra analysis is an optional integration, tested with synthetic clips and injected responses. Availability of the configured model and pricing depend on the user's own API access. An account is never bundled. Project files can contain voices, lyrics and recognition results. Never attach them to an issue.
 
 [Privacy and request contents](PRIVACY.md) · [Dependencies](NOTICE.md) · [Build and tests](CONTRIBUTING.md)
+
+## 업데이트
+
+앱 메뉴에서 **업데이트 확인…**을 열고 **확인**을 누르면 GitHub의 최신 정식 버전과 비교합니다. **자동 업데이트**는 기본으로 꺼져 있습니다. 켜면 실행할 때와 이후 하루마다 확인합니다. 새 버전의 ZIP을 내려받아 SHA-256, 앱 서명과 공증을 확인한 뒤 정상 종료할 때 설치합니다. 종료 전에 끄면 예약한 설치를 취소합니다. DMG를 직접 받으려면 확인 창의 다운로드 링크를 사용하세요.
+
+Open **Check for Updates…** in the app menu to compare versions and get the official DMG. Automatic updates are off by default. When enabled, the app checks GitHub at launch and daily, verifies the archive digest, app signature and notarization, then installs on normal quit. Turn it off before quitting to cancel a staged update.
+
+### Packaging an automatic update
+
+Publish a stable `vMAJOR.MINOR.PATCH` release on GitHub with `VoiceWeave-MAJOR.MINOR.PATCH-arm64.zip` and the matching DMG. The ZIP must contain only regular files under `VoiceWeave.app/Contents/`, stored without compression, symlinks, directory entries, extra fields or data descriptors. Preserve the stapled ticket. Use the same Developer ID and bundle identifier as the running app. Test the ZIP with the update reader before publishing.

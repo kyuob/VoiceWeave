@@ -40,16 +40,20 @@ enum AppIdentity {
     withExtendedLifetime(owner) { app.run() }
   }
 
+  func applicationWillTerminate(_ notification: Notification) { Updates.shared.installOnQuit() }
+  @objc private func openUpdates() { UpdateWindow.shared.open() }
   @objc private func openSetup() {
     guard window?.attachedSheet == nil, model.busy.isEmpty else { return }
     model.setup = .start
   }
 
   func applicationDidFinishLaunching(_ notification: Notification) {
+    Updates.shared.configure()
     let main = NSMenu()
     let app = NSMenuItem()
     main.addItem(app)
     let menu = NSMenu(title: AppIdentity.name)
+    menu.addItem(withTitle: updateText("업데이트 확인…", "Check for Updates…"), action: #selector(openUpdates), keyEquivalent: "").target = self
     menu.addItem(withTitle: "설정…", action: #selector(openSetup), keyEquivalent: ",").target = self
     menu.addItem(.separator())
     menu.addItem(

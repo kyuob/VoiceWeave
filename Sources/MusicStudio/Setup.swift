@@ -156,7 +156,7 @@ struct VoiceSetup: View {
     }
     Divider()
     Text("말결 " + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "개발 빌드"))
-    Link("최신 버전 및 업데이트 내역 ↗", destination: URL(string: "https://github.com/kyuob/VoiceWeave/releases/latest")!)
+    Button(updateText("업데이트 확인…", "Check for Updates…"), systemImage: "arrow.down.circle") { UpdateWindow.shared.open() }
   }
 
   private func tip(_ title: String, _ text: String) -> some View {
