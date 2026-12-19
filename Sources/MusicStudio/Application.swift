@@ -40,11 +40,18 @@ enum AppIdentity {
     withExtendedLifetime(owner) { app.run() }
   }
 
+  @objc private func openSetup() {
+    guard window?.attachedSheet == nil, model.busy.isEmpty else { return }
+    model.setup = .start
+  }
+
   func applicationDidFinishLaunching(_ notification: Notification) {
     let main = NSMenu()
     let app = NSMenuItem()
     main.addItem(app)
     let menu = NSMenu(title: AppIdentity.name)
+    menu.addItem(withTitle: "설정…", action: #selector(openSetup), keyEquivalent: ",").target = self
+    menu.addItem(.separator())
     menu.addItem(
       withTitle: "\(AppIdentity.name) 종료", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     app.submenu = menu

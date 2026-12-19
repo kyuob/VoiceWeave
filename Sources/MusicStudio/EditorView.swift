@@ -72,6 +72,9 @@ struct EditorView: View {
     }
     .disabled(!vm.busy.isEmpty)
     .dropDestination(for: URL.self) { files, _ in vm.dropped(files) }
+    .sheet(item: $vm.setup) { page in
+      VoiceSetup(page: page, recovery: vm.recovery?.root)
+    }
     .sheet(item: $vm.pending) { request in
       ImportCheck(input: request, confirm: vm.confirmImport)
     }
@@ -119,6 +122,9 @@ struct EditorView: View {
     HStack(spacing: 14) {
       Image(systemName: "waveform").font(.system(size: 22, weight: .bold)).foregroundStyle(mint)
       Text(AppIdentity.name).font(.system(size: 16, weight: .bold))
+      Button { vm.setup = .start } label: {
+        Label("설정 및 도움말", systemImage: "gearshape").labelStyle(.iconOnly)
+      }.buttonStyle(ActionStyle()).help("설정 및 도움말 (⌘,)")
       if vm.session != nil {
         Divider().frame(height: 20)
         Text(vm.work.title).fontWeight(.medium).lineLimit(1)
@@ -154,7 +160,7 @@ struct EditorView: View {
     }.padding(.horizontal, 22).frame(height: 64)
   }
   var welcome: some View {
-    VStack(spacing: 24) {
+    VStack(spacing: 18) {
       Spacer()
       HStack(alignment: .center, spacing: 4) {
         ForEach(0..<61, id: \.self) { i in
@@ -164,7 +170,8 @@ struct EditorView: View {
         }
       }.frame(height: 116)
       Text("어떤 소절을 분석할까요?").font(.system(size: 32, weight: .bold))
-      Text("Astra 6.3이 선택한 소절을 듣고 발음과 반주를 분석합니다.").font(.title3).foregroundStyle(muted)
+      Text("완성곡은 분석용으로 열립니다. 발음을 직접 보정하려면 보컬 WAV를 준비하세요.")
+        .font(.title3).foregroundStyle(muted)
       HStack(spacing: 12) {
         Button {
           vm.importTracks(true)
@@ -174,20 +181,34 @@ struct EditorView: View {
         Button("보컬만 열기") { vm.importTracks(false) }.buttonStyle(ActionStyle())
         Button("완성곡 열기") { vm.importTracks(false, review: true) }.buttonStyle(ActionStyle())
       }
-      HStack(spacing: 16) {
+      Text("완성곡 MP3 또는 WAV · 보컬과 반주는 WAV · 44.1 또는 48 kHz · 최대 10분")
+        .font(.callout).foregroundStyle(muted)
+      HStack(spacing: 18) {
         Button("여러 곡 준비") { vm.prepareCollection() }
+        Button("처음 사용하시나요?") { vm.setup = .start }
       }
-      Text("완성곡 MP3 한 개 또는 WAV 한두 개를 끌어다 놓으세요.").foregroundStyle(muted)
-      Text("WAV · MP3    /    44.1 · 48 kHz    /    최대 10분").font(.callout)
-        .foregroundStyle(muted)
+      HStack(spacing: 16) {
+        method(.local, "desktopcomputer", "기기에서만 대조", "API 키 없이 한국어 받아쓰기로 비교합니다.\nmacOS 26 이상과 한국어 음성 데이터가 필요해요.", "지원 환경 확인")
+        method(.astra, "waveform", "Astra 6.3 분석 · 선택 사항", "개인 OpenAI API 키와 모델 접근 권한이 필요합니다.\n동의한 구간만 전송하며 사용료가 발생합니다.", "API 키 준비 방법")
+      }
       Spacer()
-      Label("Astra 분석은 동의한 구간만 OpenAI로 전송합니다", systemImage: "lock").foregroundStyle(muted).padding(
+      Label("음원을 열거나 설정을 확인할 때는 오디오를 보내지 않습니다.", systemImage: "lock").foregroundStyle(muted).padding(
         .bottom, 30)
     }.frame(maxWidth: .infinity, maxHeight: .infinity)
       .background(
         LinearGradient(
           colors: [base, panel, base], startPoint: .topLeading, endPoint: .bottomTrailing))
   }
+  private func method(_ page: SetupPage, _ symbol: String, _ title: String, _ detail: String,
+                      _ action: String) -> some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Label(title, systemImage: symbol).font(.headline).foregroundStyle(mint)
+      Text(detail).lineSpacing(3).foregroundStyle(muted).fixedSize(horizontal: false, vertical: true)
+      Button(action) { vm.setup = page }.buttonStyle(ActionStyle())
+    }.padding(18).frame(width: 376, alignment: .leading)
+      .background(Color.white.opacity(0.045), in: .rect(cornerRadius: 14))
+  }
+
   var sidebar: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack {

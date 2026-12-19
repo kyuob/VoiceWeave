@@ -82,7 +82,8 @@ struct WordsPanel: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 13) {
       Text("발음과 가사").font(.headline)
-      Text("Astra 6.3이 소리를 먼저 분석합니다. 정답 가사는 이 Mac에서 대조합니다.").foregroundStyle(muted)
+      Text("0.4~15초의 한 소절을 가사 한 줄에 연결하세요. 기기 내 대조와 Astra 분석 중 선택할 수 있어요.").foregroundStyle(muted)
+      Button("분석 방법과 준비 사항") { vm.setup = .start }.buttonStyle(.link)
       if vm.pendingRows.count > 1 {
         Button("기기에서 \(vm.pendingRows.count)줄 대조") { vm.reviewLines() }.buttonStyle(ActionStyle())
       }

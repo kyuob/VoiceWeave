@@ -61,7 +61,8 @@ struct CausePanel: View {
       } label: {
         Label(state.astra == nil ? "Astra 6.3으로 분석" : "Astra 6.3으로 다시 분석", systemImage: "waveform")
       }.buttonStyle(ActionStyle(primary: true))
-      Text("선택한 구간만 외부 분석 · 전송 전 요금 확인").font(.caption).foregroundStyle(muted)
+      Text("개인 API 키 필요 · 전송 전 비용 확인").font(.caption).foregroundStyle(muted)
+      Button("기기에서만 대조") { vm.diagnose(line) }.buttonStyle(ActionStyle())
       if line.cause != nil && valid == nil {
         Text("음원 구성이 달라졌습니다. 다시 분석해 주세요.").foregroundStyle(.orange)
       }
@@ -128,7 +129,6 @@ struct CausePanel: View {
           }.padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading)
         }
       }
-      Button("기기에서만 대조") { vm.diagnose(line) }.buttonStyle(ActionStyle())
       if line.cause != nil {
         Button("분석 기록 지우기") { vm.setCheck(nil, for: line) }
         Text("가사나 구간, 개별 받아쓰기를 바꾸면 분석 기록이 지워집니다.").font(.caption).foregroundStyle(muted)

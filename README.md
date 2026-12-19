@@ -2,7 +2,16 @@
 
 A Korean-language audio editor for macOS. Inspect a lyric against a short vocal or mixed passage, compare alternative edits, and save a separate WAV. Keep a voice track and a synchronized accompaniment for a more informative masking check.
 
-**0.5.0 · [MIT License](LICENSE) · © 2026 kyuob.** VoiceWeave and the included LyricSplice library are MIT-licensed. See [component notes](NOTICE.md) for external dependencies.
+**0.6.0 · [MIT License](LICENSE) · © 2026 kyuob.** VoiceWeave and the included LyricSplice library are MIT-licensed. See [component notes](NOTICE.md) for external dependencies.
+
+## 처음 사용하는 분께
+
+[Mac용 DMG 또는 ZIP](https://github.com/kyuob/VoiceWeave/releases/tag/v0.6.0)에서 앱을 응용 프로그램 폴더로 옮긴 뒤 **처음 사용하시나요?**를 누르세요. **⌘,**로 언제든 설정을 다시 열 수 있습니다.
+
+- 완성곡은 분석용입니다. 보정하려면 보컬 WAV를 열고 파형에서 0.4~15초를 선택해 가사 한 줄을 연결하세요.
+- **기기 내 대조**에서 기본 한국어 인식과 추가 받아쓰기 지원 상태를 확인합니다. 지원되는 Mac에서는 빠진 기본 음성 데이터를 Apple에서 받을 수 있습니다.
+- **Astra 6.3**에서 개인 API 키 준비 방법과 권한·요금 확인 경로를 안내합니다. 설정 화면에서는 API를 호출하지 않습니다. 음원을 전송할 때만 키를 입력하며 앱이 저장하지 않습니다.
+- **저장 및 앱 정보**에서 복구 폴더 위치와 디스크 여유 공간을 확인합니다.
 
 ## 로컬 빌드
 
