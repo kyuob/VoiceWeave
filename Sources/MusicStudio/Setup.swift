@@ -4,7 +4,7 @@ import SwiftUI
 enum SetupPage: String, Identifiable, CaseIterable {
   case start = "시작하기"
   case local = "기기 내 대조"
-  case astra = "Astra 6.3"
+  case astra = "Codex 및 API"
   case storage = "저장 및 앱 정보"
   var id: Self { self }
 }
@@ -97,10 +97,10 @@ struct VoiceSetup: View {
   @ViewBuilder private var start: some View {
     tip("1. 음원 열기", "완성곡 MP3나 WAV 한 개로는 발음만 분석할 수 있어요. 보정 후 WAV로 내보내려면 보컬 WAV를 여세요. 반주까지 준비하면 소리가 가려지는지 비교하기 좋습니다. 두 WAV는 시작점, 길이와 샘플레이트를 맞춰 주세요.")
     tip("2. 가사와 구간 연결", "파형에서 0.4~15초를 드래그하세요. ‘가사 붙여넣기’로 추가한 한 줄을 선택하고 ‘현재 구간에 연결’을 누르세요.")
-    tip("3. ‘가사 대조’에서 분석 방법 선택", "기기 내 대조는 한국어 인식기를 사용합니다. Astra는 동의한 구절을 외부로 보내며 개인 API 요금이 발생합니다. 두 방식 모두 ACE-Step은 필요 없어요.")
+    tip("3. ‘가사 대조’에서 분석 방법 선택", "기기 내 대조는 한국어 인식기를 사용합니다. Astra 분석은 설치한 Codex를 기본으로 사용하고, 개인 API 키를 직접 선택할 수도 있어요. 동의한 구간만 외부로 보냅니다.")
     HStack {
       Button("기기 내 대조 준비") { page = .local }
-      Button("Astra 준비 방법") { page = .astra }
+      Button("Codex 및 API 설정") { page = .astra }
     }
   }
 
@@ -132,15 +132,15 @@ struct VoiceSetup: View {
   }
 
   @ViewBuilder private var astra: some View {
-    tip("1. 개인 OpenAI API 계정 확인", "API 프로젝트의 모델 접근 권한과 사용 한도, 결제 상태를 확인하세요. 오디오 분석에 Astra 6.3을 사용할 수 있는지는 계정에 따라 달라집니다.")
+    tip("Codex · 기본 연결", "이 Mac에 Codex CLI를 설치하고 ChatGPT 계정으로 로그인하세요. 연결을 확인하면 로그인 방식과 Astra 6.3의 오디오 지원 여부를 조회합니다. 음원은 보내지 않아요.")
+    CodexStatus()
+    tip("개인 API 키 · 선택 사항", "‘가사 대조’에서 ‘개인 API 키’를 선택하면 분석할 때 키를 입력합니다. API 이용료가 별도로 부과되며 키는 저장하지 않습니다. Codex 연결이 실패해도 자동으로 전환되지 않습니다.")
     HStack {
       Link("API 키 관리 ↗", destination: URL(string: "https://platform.openai.com/api-keys")!)
       Link("프로젝트와 한도 확인 ↗", destination: URL(string: "https://platform.openai.com/settings/organization/limits")!)
       Link("요금 확인 ↗", destination: URL(string: "https://openai.com/api/pricing/")!)
     }.foregroundStyle(mint)
-    tip("2. 분석할 때만 키 입력", "‘가사 대조’에서 ‘Astra 6.3으로 분석’을 누르고 개인 API 키를 입력하세요. 키는 이번 분석에만 사용하고 저장하지 않습니다. 설정 화면에서 연결을 시험하거나 음원을 보내지 않습니다.")
-    tip("3. 전송 범위와 비용 확인", "외부 분석 권한이 있는 음원만 사용하세요. 전송에 동의하면 선택 구간의 소리를 보냅니다. 음원 하나는 1회, 보컬과 반주를 함께 열면 최대 4회 요청합니다. 가사는 이 Mac에서 비교합니다. 취소해도 이미 보낸 요청에는 비용이 발생할 수 있어요.")
-    Text("인증 오류가 나면 키와 모델 권한을, 한도 오류가 나면 사용 내역을 확인하세요.").foregroundStyle(muted)
+    tip("전송 범위와 사용량", "동의한 구간을 한 번, 보컬과 반주가 있으면 최대 네 번 보냅니다. 가사는 이 Mac에서 비교합니다. 전송 뒤 취소해도 Codex 사용량이나 API 요금에 반영될 수 있어요.")
   }
 
   @ViewBuilder private var storage: some View {
@@ -163,6 +163,44 @@ struct VoiceSetup: View {
     VStack(alignment: .leading, spacing: 6) {
       Text(title).font(.headline)
       Text(text).foregroundStyle(Color(white: 0.82)).fixedSize(horizontal: false, vertical: true)
+    }
+  }
+}
+
+private struct CodexStatus: View {
+  @State private var request = 0
+  @State private var checking = false
+  @State private var message = ""
+  @State private var connected = false
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      HStack {
+        Button(checking ? "확인 중…" : "Codex 연결 확인") {
+          checking = true
+          request += 1
+        }.disabled(checking)
+        Link("Codex 설치 안내 ↗", destination: URL(string: "https://developers.openai.com/codex/cli/")!)
+          .foregroundStyle(mint)
+      }
+      if !checking {
+        Label(message, systemImage: connected ? "checkmark.circle" : "info.circle")
+          .font(.callout).foregroundStyle(connected ? mint : muted)
+      }
+    }.task(id: request) {
+      if request == 0 {
+        message = CodexAudio.executable() == nil ? CodexFailure.missing.rawValue : "Codex 설치 감지 · 로그인 확인 전"
+        return
+      }
+      defer { checking = false }
+      do {
+        try await CodexAudio.check()
+        connected = true
+        message = "ChatGPT 로그인 확인 · Astra 6.3 오디오 지원"
+      } catch {
+        connected = false
+        message = (error as? CodexFailure)?.rawValue ?? CodexFailure.unavailable.rawValue
+      }
     }
   }
 }

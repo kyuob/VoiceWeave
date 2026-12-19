@@ -56,12 +56,23 @@ struct CausePanel: View {
     let verdict = state.diagnosis(line.text)
     let name = state.layout == .pair ? "합산본" : (state.layout == .master ? "완성곡" : "보컬")
     VStack(alignment: .leading, spacing: 10) {
+      Picker("Astra 6.3 연결 방식", selection: $vm.analysisConnection) {
+        ForEach(AnalysisConnection.allCases, id: \.self) { connection in
+          Text(connection.rawValue).tag(connection)
+        }
+      }.pickerStyle(.segmented).labelsHidden().disabled(!vm.busy.isEmpty)
       Button {
         vm.analyzeAudio(line)
       } label: {
-        Label(state.astra == nil ? "Astra 6.3으로 분석" : "Astra 6.3으로 다시 분석", systemImage: "waveform")
+        let action = state.astra == nil ? "분석" : "다시 분석"
+        Label("\(vm.analysisConnection.label)로 \(action)", systemImage: "waveform")
       }.buttonStyle(ActionStyle(primary: true))
-      Text("개인 API 키 필요 · 전송 전 비용 확인").font(.caption).foregroundStyle(muted)
+      if vm.analysisConnection == .codex {
+        Text("Astra 6.3 · ChatGPT 로그인과 Codex 사용 한도를 이용합니다.").font(.caption).foregroundStyle(muted)
+        Button("Codex 연결 설정") { vm.setup = .astra }.buttonStyle(.link)
+      } else {
+        Text("Astra 6.3 · 개인 API 키 필요 · 별도 과금").font(.caption).foregroundStyle(muted)
+      }
       Button("기기에서만 대조") { vm.diagnose(line) }.buttonStyle(ActionStyle())
       if line.cause != nil && valid == nil {
         Text("음원 구성이 달라졌습니다. 다시 분석해 주세요.").foregroundStyle(.orange)

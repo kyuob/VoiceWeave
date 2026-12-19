@@ -189,7 +189,7 @@ struct EditorView: View {
       }
       HStack(spacing: 16) {
         method(.local, "desktopcomputer", "기기에서만 대조", "API 키 없이 한국어 받아쓰기로 비교합니다.\nmacOS 26 이상과 한국어 음성 데이터가 필요해요.", "지원 환경 확인")
-        method(.astra, "waveform", "Astra 6.3 분석 · 선택 사항", "개인 OpenAI API 키와 모델 접근 권한이 필요합니다.\n동의한 구간만 전송하며 사용료가 발생합니다.", "API 키 준비 방법")
+        method(.astra, "waveform", "Astra 6.3 분석 · 선택 사항", "설치한 Codex의 ChatGPT 로그인으로 분석합니다.\n개인 API 키도 선택할 수 있고 동의한 구간만 전송합니다.", "Codex 및 API 설정")
       }
       Spacer()
       Label("음원을 열거나 설정을 확인할 때는 오디오를 보내지 않습니다.", systemImage: "lock").foregroundStyle(muted).padding(

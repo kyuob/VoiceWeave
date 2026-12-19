@@ -25,6 +25,7 @@ func clockText(_ frames: Int, _ rate: Int) -> String {
 
 @MainActor @Observable final class Studio {
   var setup: SetupPage?
+  var analysisConnection = AnalysisConnection.codex
   var session: Session?
   var work = Work(title: "새 프로젝트", start: 0, end: 1) {
     didSet { if oldValue != work { changed() } }

@@ -2,15 +2,15 @@
 
 A Korean-language audio editor for macOS. Inspect a lyric against a short vocal or mixed passage, compare alternative edits, and save a separate WAV. Keep a voice track and a synchronized accompaniment for a more informative masking check.
 
-**0.6.1 · [MIT License](LICENSE) · © 2026 kyuob.** VoiceWeave and the included LyricSplice library are MIT-licensed. See [component notes](NOTICE.md) for external dependencies.
+**0.7.0 · [MIT License](LICENSE) · © 2026 kyuob.** VoiceWeave and the included LyricSplice library are MIT-licensed. See [component notes](NOTICE.md) for external dependencies.
 
 ## 처음 사용하는 분께
 
-[Mac용 DMG 또는 ZIP](https://github.com/kyuob/VoiceWeave/releases/tag/v0.6.1)에서 앱을 응용 프로그램 폴더로 옮긴 뒤 **처음 사용하시나요?**를 누르세요. **⌘,**로 언제든 설정을 다시 열 수 있습니다.
+[Mac용 DMG 또는 ZIP](https://github.com/kyuob/VoiceWeave/releases/tag/v0.7.0)에서 앱을 응용 프로그램 폴더로 옮긴 뒤 **처음 사용하시나요?**를 누르세요. **⌘,**로 언제든 설정을 다시 열 수 있습니다.
 
 - 완성곡은 분석용입니다. 보정하려면 보컬 WAV를 열고 파형에서 0.4~15초를 선택해 가사 한 줄을 연결하세요.
 - **기기 내 대조**에서 기본 한국어 인식과 추가 받아쓰기 지원 상태를 확인합니다. 지원되는 Mac에서는 빠진 기본 음성 데이터를 Apple에서 받을 수 있습니다.
-- **Astra 6.3**에서 개인 API 키 준비 방법과 권한·요금 확인 경로를 안내합니다. 설정 화면에서는 음성 분석 API를 호출하지 않습니다. 음원을 전송할 때만 키를 입력하며 앱이 저장하지 않습니다.
+- **Codex 및 API**에서 **Codex 연결 확인**을 누르면 이 Mac의 Codex CLI가 ChatGPT 계정으로 로그인되어 있는지, 오디오 입력을 지원하는지 확인합니다. 이때 음원은 보내지 않습니다. [Codex 설치 안내](https://developers.openai.com/codex/cli/)
 - **저장 및 앱 정보**에서 복구 폴더 위치와 디스크 여유 공간을 확인합니다.
 
 ## 로컬 빌드
@@ -25,12 +25,12 @@ open "output/VoiceWeave.app"
 
 1. 보컬과 반주를 같은 길이와 샘플레이트의 WAV로 준비하거나 완성곡 하나를 엽니다. **여러 곡 준비**에서는 MP3와 WAV를 개별 프로젝트로 정리할 수 있습니다.
 2. 파형에서 0.4~15초 길이의 한 구절을 고르고 비교할 가사를 입력합니다.
-3. **기기에서만 대조**로 시작합니다. 선택 사항인 **Astra 6.3으로 분석**은 승인된 음원과 개인 API 키가 필요하고 비용이 발생할 수 있습니다. 합산본 하나만으로 발음 오류와 반주 가림을 단정하지 않습니다.
+3. **가사 대조**에서 **기기에서만 대조** 또는 **Codex로 분석**을 누르세요. 외부 분석은 앱을 시작할 때 **Codex**로 설정됩니다. **개인 API 키**를 선택하고 **개인 API로 분석**을 누르면 별도 요금이 발생할 수 있습니다. 합산본 하나만으로 발음 오류와 반주 가림을 단정하지 않습니다.
 4. 보정 전후를 A/B로 비교합니다. 실제 적용한 변경만 WAV로 내보냅니다. 프로젝트를 옮길 때는 `.lyricstudio` 폴더 전체를 복사하세요. 프로젝트에 원본 오디오가 포함됩니다.
 
 ## Optional network analysis
 
-Local playback, editing and project storage work offline. Direct Astra analysis is an optional integration, tested with synthetic clips and injected responses. Availability of the configured model and pricing depend on the user's own API access. An account is never bundled. Project files can contain voices, lyrics and recognition results. Never attach them to an issue.
+Local playback, editing, comparison and project storage work offline. Optional Astra 6.3 analysis defaults to the installed Codex CLI with ChatGPT sign-in and audio support. It uses your Codex allowance. To use a separately billed OpenAI API account, select **개인 API 키** and enter the key for that analysis. VoiceWeave never switches automatically. Both routes send only the selected audio excerpt for analysis after confirmation. Project files can contain voices, lyrics and recognition results. Never attach them to an issue.
 
 [Privacy and request contents](PRIVACY.md) · [Dependencies](NOTICE.md) · [Build and tests](CONTRIBUTING.md)
 

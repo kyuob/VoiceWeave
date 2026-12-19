@@ -3,7 +3,7 @@ import Foundation
 import LyricSplice
 
 enum AstraFailure: String, Error, LocalizedError {
-  case consent = "이 구간의 외부 분석과 비용 동의가 필요합니다."
+  case consent = "이 구간의 외부 분석과 사용량에 동의해 주세요."
   case credentials = "이번 요청에 사용할 API 키를 확인하세요."
   case denied = "인증 또는 모델 접근을 확인하세요. 자동 재시도하지 않습니다."
   case limited = "한도 또는 사용량 제한으로 중단했습니다. 먼저 사용 내역을 확인하세요."
@@ -35,16 +35,19 @@ struct AudioPermit: Sendable {
   let rate: Int
   let range: Range<Int>
   let layout: LyricDiagnosis.Layout
-  fileprivate let token: String
-  init(line: Line, rate: Int, layout: LyricDiagnosis.Layout, consent: Bool, token: String) throws {
+  // Only the explicit API option supplies a key. Codex uses its own ChatGPT sign-in.
+  fileprivate let token: String?
+  init(line: Line, rate: Int, layout: LyricDiagnosis.Layout, consent: Bool, token: String? = nil) throws {
     guard consent else { throw AstraFailure.consent }
     guard let a = line.start, let b = line.end, a >= 0, b > a,
       [44100, 48000].contains(rate), (rate * 2 / 5...rate * 15).contains(b - a),
       (1...200).contains(Korean.tokens(line.text).count)
     else { throw HearingError.range }
-    guard (12...1024).contains(token.utf8.count),
-      token.utf8.allSatisfy({ (33...126).contains($0) })
-    else { throw AstraFailure.credentials }
+    if let token {
+      guard (12...1024).contains(token.utf8.count),
+        token.utf8.allSatisfy({ (33...126).contains($0) })
+      else { throw AstraFailure.credentials }
+    }
     self.id = line.id
     self.rate = rate
     self.range = a..<b
@@ -89,14 +92,17 @@ enum Astra {
     }
   }
 
-  static func request(wav: Data, permit: AudioPermit) throws -> URLRequest {
-    let schema: [String: Any] = [
+  static var schema: [String: Any] {
+    [
       "type": "object", "additionalProperties": false, "required": ["words", "quality"],
       "properties": [
         "words": ["type": "string"],
         "quality": ["type": "string", "enum": ["clear", "masked", "ambiguous", "noVoice"]],
       ] as [String: Any],
     ]
+  }
+  static func request(wav: Data, permit: AudioPermit) throws -> URLRequest {
+    guard let key = permit.token else { throw AstraFailure.credentials }
     let content = [
       ["type": "input_audio", "audio_url": "data:audio/wav;base64," + wav.base64EncodedString()],
       ["type": "input_text", "text": prompt],
@@ -113,7 +119,7 @@ enum Astra {
       url: URL(string: "https://api.openai.com/v1/responses")!,
       cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 85)
     q.httpMethod = "POST"
-    q.setValue("Bearer " + permit.token, forHTTPHeaderField: "Authorization")
+    q.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
     q.setValue("application/json", forHTTPHeaderField: "Content-Type")
     q.httpBody = try JSONSerialization.data(
       withJSONObject: body, options: [.withoutEscapingSlashes])
@@ -144,7 +150,9 @@ enum Astra {
 
   static func scan(
     _ s: Session, row: Line, layout: LyricDiagnosis.Layout, permit: AudioPermit,
-    transmit: Send = send, local: Local = { try await Hearing.listen($0, range: $1, monitor: $2) }
+    transmit: Send = send,
+    codex: @Sendable (Data) async throws -> AstraClip = { try await CodexAudio.analyze($0) },
+    local: Local = { try await Hearing.listen($0, range: $1, monitor: $2) }
   ) async throws -> CauseRecord {
     let r = permit.range
     guard row.id == permit.id, s.rate == permit.rate, row.start == r.lowerBound,
@@ -160,6 +168,12 @@ enum Astra {
       var wav = try PCM24.header(rate: s.rate, channels: samples.count, frames: r.count)
       wav.append(try PCM24.encode(samples))
       if wav.count % 2 == 1 { wav.append(0) }
+      if permit.token == nil {
+        let clip = try await codex(wav)
+        try Task.checkCancellation()
+        guard clip.valid else { throw AstraFailure.incomplete }
+        return clip
+      }
       let req = try request(wav: wav, permit: permit)
       try Task.checkCancellation()
       let (data, code) = try await transmit(req)
