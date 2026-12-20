@@ -2,11 +2,11 @@
 
 A Korean-language audio editor for macOS. Inspect a lyric against a short vocal or mixed passage, compare alternative edits, and save a separate WAV. Keep a voice track and a synchronized accompaniment for a more informative masking check.
 
-**0.7.0 · [MIT License](LICENSE) · © 2026 kyuob.** VoiceWeave and the included LyricSplice library are MIT-licensed. See [component notes](NOTICE.md) for external dependencies.
+**0.7.1 · [MIT License](LICENSE) · © 2026 kyuob.** VoiceWeave and the included LyricSplice library are MIT-licensed. See [component notes](NOTICE.md) for external dependencies.
 
 ## 처음 사용하는 분께
 
-[Mac용 DMG 또는 ZIP](https://github.com/kyuob/VoiceWeave/releases/tag/v0.7.0)에서 앱을 응용 프로그램 폴더로 옮긴 뒤 **처음 사용하시나요?**를 누르세요. **⌘,**로 언제든 설정을 다시 열 수 있습니다.
+[Mac용 DMG 또는 ZIP](https://github.com/kyuob/VoiceWeave/releases/tag/v0.7.1)에서 앱을 응용 프로그램 폴더로 옮긴 뒤 **처음 사용하시나요?**를 누르세요. **⌘,**로 언제든 설정을 다시 열 수 있습니다.
 
 - 완성곡은 분석용입니다. 보정하려면 보컬 WAV를 열고 파형에서 0.4~15초를 선택해 가사 한 줄을 연결하세요.
 - **기기 내 대조**에서 기본 한국어 인식과 추가 받아쓰기 지원 상태를 확인합니다. 지원되는 Mac에서는 빠진 기본 음성 데이터를 Apple에서 받을 수 있습니다.
@@ -36,9 +36,15 @@ Local playback, editing, comparison and project storage work offline. Optional A
 
 ## 업데이트
 
-앱 메뉴에서 **업데이트 확인…**을 열고 **확인**을 누르면 GitHub의 최신 정식 버전과 비교합니다. **자동 업데이트**는 기본으로 꺼져 있습니다. 켜면 실행할 때와 이후 하루마다 확인합니다. 새 버전의 ZIP을 내려받아 SHA-256, 앱 서명과 공증을 확인한 뒤 정상 종료할 때 설치합니다. 종료 전에 끄면 예약한 설치를 취소합니다. DMG를 직접 받으려면 확인 창의 다운로드 링크를 사용하세요.
+말결은 실행할 때 GitHub에서 최신 정식 버전을 확인합니다. 자동 설치는 기본으로 꺼져 있습니다. 새 버전이 있으면 현재 버전과 변경 내역을 확인한 뒤 선택하세요.
 
-Open **Check for Updates…** in the app menu to compare versions and get the official DMG. Automatic updates are off by default. When enabled, the app checks GitHub at launch and daily, verifies the archive digest, app signature and notarization, then installs on normal quit. Turn it off before quitting to cancel a staged update.
+- **이 버전 건너뛰기**를 누르면 해당 버전의 알림과 자동 설치를 건너뜁니다. 다음 버전부터 다시 확인합니다. 앱 메뉴의 **업데이트 확인…**에서는 건너뛴 버전도 직접 설치할 수 있습니다.
+- **나중에 알리기**를 누르면 종료할 때 설치하지 않고 다음 실행 때 같은 버전의 변경 내역을 다시 보여 줍니다.
+- **업데이트 설치**를 누르면 ZIP을 내려받아 SHA-256, 앱 서명과 공증을 확인하고 기존 앱을 교체한 뒤 다시 엽니다. 작업이 진행 중이거나 저장하지 않은 변경이 있으면 먼저 작업을 마치고 저장하세요.
+
+**앱 실행 시 새 버전 자동 다운로드 및 설치**를 켜 두면 다음 실행부터 새 버전이 있을 때 확인 창 없이 설치하고 다시 엽니다. 열려 있는 프로젝트나 진행 중인 작업이 있으면 자동 재시작을 미룹니다. 준비된 자동 업데이트는 정상 종료할 때 설치하며 이때는 앱을 다시 열지 않습니다.
+
+VoiceWeave checks GitHub for stable releases at launch. Review the release notes and choose **Skip This Version**, **Remind Me Later** or **Install Update**. Skipping applies only to that version. A reminder appears the next time you open the app. **Check for Updates…** also shows skipped versions. Enable automatic installation to verify, install and relaunch at startup. If you are working, the prepared update waits until normal quit and leaves the app closed.
 
 ### Packaging an automatic update
 

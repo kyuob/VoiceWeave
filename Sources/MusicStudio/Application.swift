@@ -40,7 +40,6 @@ enum AppIdentity {
     withExtendedLifetime(owner) { app.run() }
   }
 
-  func applicationWillTerminate(_ notification: Notification) { Updates.shared.installOnQuit() }
   @objc private func openUpdates() { UpdateWindow.shared.open() }
   @objc private func openSetup() {
     guard window?.attachedSheet == nil, model.busy.isEmpty else { return }
@@ -48,7 +47,12 @@ enum AppIdentity {
   }
 
   func applicationDidFinishLaunching(_ notification: Notification) {
-    Updates.shared.configure()
+    Updates.shared.mayRestart = { [weak self] automatic in
+      guard let self, self.model.canRestartForUpdate(automatic: automatic),
+        self.window?.attachedSheet == nil, NSApp.modalWindow == nil
+      else { return false }
+      return true
+    }
     let main = NSMenu()
     let app = NSMenuItem()
     main.addItem(app)
@@ -96,6 +100,7 @@ enum AppIdentity {
     window = w
     NSApp.activate(ignoringOtherApps: true)
     w.shortcuts = self
+    Updates.shared.configure()
   }
   func key(_ event: NSEvent) -> NSEvent? {
     guard event.window === window, !(window?.firstResponder is NSTextView),
@@ -137,14 +142,25 @@ enum AppIdentity {
     return false
   }
   func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-    guard model.busy.isEmpty && model.discardOK() else { return .terminateCancel }
+    let updates = Updates.shared
+    if updates.phase == .restarting {
+      guard updates.mayRestart(updates.automaticInstall) else {
+        updates.restartCancelled()
+        return .terminateCancel
+      }
+    } else if !model.busy.isEmpty || !model.discardOK() {
+      return .terminateCancel
+    }
     model.stop()
     model.busy = "복구본 정리 중"
     Task {
       do {
         try await model.prepareToClose()
-        sender.reply(toApplicationShouldTerminate: true)
+        let quit = updates.finishQuit()
+        if !quit { model.busy = "" }
+        sender.reply(toApplicationShouldTerminate: quit)
       } catch {
+        updates.restartCancelled()
         model.busy = ""
         model.failure = "복구본을 정리하지 못했습니다. 프로젝트 사본을 먼저 저장하세요."
         sender.reply(toApplicationShouldTerminate: false)
@@ -195,5 +211,12 @@ enum AppIdentity {
       throw AudioError.changed
     }
     try data.write(to: URL(fileURLWithPath: args[1]), options: .withoutOverwriting)
+  }
+}
+
+extension Studio {
+  func canRestartForUpdate(automatic: Bool) -> Bool {
+    busy.isEmpty && !dirty && playhead == nil && pending == nil && setup == nil && failure == nil
+      && (!automatic || session == nil)
   }
 }

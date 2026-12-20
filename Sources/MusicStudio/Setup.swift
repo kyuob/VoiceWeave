@@ -156,7 +156,10 @@ struct VoiceSetup: View {
     }
     Divider()
     Text("말결 " + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "개발 빌드"))
-    Button(updateText("업데이트 확인…", "Check for Updates…"), systemImage: "arrow.down.circle") { UpdateWindow.shared.open() }
+    Button(updateText("업데이트 확인…", "Check for Updates…"), systemImage: "arrow.down.circle") {
+      dismiss()
+      UpdateWindow.shared.open()
+    }.disabled(downloading)
   }
 
   private func tip(_ title: String, _ text: String) -> some View {
